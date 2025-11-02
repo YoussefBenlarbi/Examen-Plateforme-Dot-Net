@@ -1,0 +1,219 @@
+@page "{id:long}"
+@model isgasoir.Pages.ProgramDetailsModel
+@{
+    ViewData["Title"] = Model.Program?.Name ?? "Program Details";
+}
+
+<div class="container mt-4">
+    @if (Model.Program != null)
+    {
+        <!-- Program Header -->
+        <div class="card shadow-lg mb-4 border-0">
+            <div class="card-header program-header text-white py-4">
+          <div class="d-flex justify-content-between align-items-center">
+  <div>
+    <h1 class="display-5 mb-2">
+          <i class="bi bi-mortarboard-fill"></i> @Model.Program.Name
+     </h1>
+               <p class="lead mb-0">@Model.Program.Description</p>
+           </div>
+       <div class="text-end">
+         <h3 class="mb-0">
+      <span class="badge bg-light text-dark">
+  @Model.Semesters.Count Semesters
+          </span>
+     </h3>
+      </div>
+           </div>
+   </div>
+ </div>
+
+        @if (TempData["SuccessMessage"] != null)
+     {
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+   </div>
+        }
+
+        <!-- Statistics Cards -->
+  <div class="row mb-4">
+ <div class="col-md-3">
+        <div class="card text-center shadow-sm stats-card border-primary">
+      <div class="card-body">
+             <i class="bi bi-calendar3 display-4 text-primary"></i>
+              <h3 class="mt-2">@Model.Semesters.Count</h3>
+         <p class="text-muted mb-0">Semesters</p>
+        </div>
+       </div>
+            </div>
+    <div class="col-md-3">
+   <div class="card text-center shadow-sm stats-card border-info">
+        <div class="card-body">
+ <i class="bi bi-grid-3x3-gap display-4 text-info"></i>
+       <h3 class="mt-2">@Model.TotalModules</h3>
+ <p class="text-muted mb-0">Modules</p>
+           </div>
+         </div>
+     </div>
+<div class="col-md-3">
+        <div class="card text-center shadow-sm stats-card border-success">
+             <div class="card-body">
+    <i class="bi bi-book display-4 text-success"></i>
+    <h3 class="mt-2">@Model.TotalChapters</h3>
+            <p class="text-muted mb-0">Chapters</p>
+       </div>
+   </div>
+        </div>
+  <div class="col-md-3">
+       <div class="card text-center shadow-sm stats-card border-warning">
+            <div class="card-body">
+  <i class="bi bi-clock display-4 text-warning"></i>
+   <h3 class="mt-2">@Model.TotalHours</h3>
+        <p class="text-muted mb-0">Total Hours</p>
+</div>
+    </div>
+    </div>
+        </div>
+
+        <!-- Semesters Accordion -->
+        @if (Model.Semesters.Any())
+{
+    <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+             <h4 class="mb-0"><i class="bi bi-list-nested"></i> Program Content</h4>
+    </div>
+  <div class="card-body p-0">
+     <div class="accordion" id="semestersAccordion">
+          @for (int i = 0; i < Model.Semesters.Count; i++)
+            {
+     var semester = Model.Semesters[i];
+                var semesterId = $"semester{semester.Id}";
+          
+      <div class="accordion-item">
+            <h2 class="accordion-header">
+        <button class="accordion-button @(i != 0 ? "collapsed" : "")" 
+    type="button" 
+             data-bs-toggle="collapse" 
+    data-bs-target="#@semesterId">
+            <i class="bi bi-calendar-week me-2"></i>
+ <strong>@semester.Name</strong>
+             <span class="badge bg-info ms-2">@(semester.Modules?.Count ?? 0) modules</span>
+          </button>
+    </h2>
+        <div id="@semesterId" 
+       class="accordion-collapse collapse @(i == 0 ? "show" : "")" 
+   data-bs-parent="#semestersAccordion">
+        <div class="accordion-body">
+         @if (semester.Modules != null && semester.Modules.Any())
+ {
+     <div class="row">
+  @foreach (var module in semester.Modules)
+     {
+       <div class="col-md-6 mb-3">
+     <div class="card module-card h-100">
+      <div class="card-header bg-info text-white d-flex justify-content-between">
+       <span><i class="bi bi-box"></i> @module.Name</span>
+   <span class="badge bg-light text-dark">Coeff: @module.Coiff</span>
+   </div>
+              <div class="card-body">
+        @if (module.Chapitres != null && module.Chapitres.Any())
+   {
+       <p class="mb-2"><strong>Chapters:</strong></p>
+             <ul class="list-group list-group-flush">
+ @foreach (var chapter in module.Chapitres.Take(3))
+          {
+       <li class="list-group-item px-0 py-1">
+           <i class="bi bi-bookmark text-success"></i> 
+         @chapter.Title
+            <span class="text-muted small">(@chapter.Duree h)</span>
+    </li>
+      }
+          @if (module.Chapitres.Count > 3)
+   {
+               <li class="list-group-item px-0 py-1 text-muted">
+       <small>+ @(module.Chapitres.Count - 3) more...</small>
+  </li>
+           }
+         </ul>
+           }
+  else
+   {
+      <p class="text-muted mb-0">No chapters yet</p>
+     }
+          </div>
+     </div>
+           </div>
+    }
+   </div>
+            }
+           else
+    {
+<p class="text-muted mb-0">No modules in this semester</p>
+  }
+                </div>
+           </div>
+          </div>
+         }
+          </div>
+         </div>
+     </div>
+    }
+  else
+      {
+            <div class="card shadow-sm">
+    <div class="card-body text-center py-5">
+       <i class="bi bi-inbox display-1 text-muted"></i>
+      <h4 class="mt-3">No Semesters Yet</h4>
+                    <p class="text-muted">Generate semesters for this program using AI</p>
+      <a href="/AIGenerator" class="btn btn-primary mt-3">
+ <i class="bi bi-stars"></i> Generate Content with AI
+      </a>
+          </div>
+            </div>
+        }
+
+        <!-- Actions -->
+        <div class="d-flex gap-2 mt-4">
+    <a href="/Filieres" class="btn btn-outline-secondary">
+   <i class="bi bi-arrow-left"></i> Back to Programs
+   </a>
+     <a href="/AIGenerator" class="btn btn-primary">
+    <i class="bi bi-stars"></i> Generate More Content
+      </a>
+        </div>
+  }
+    else
+    {
+        <div class="alert alert-danger">
+         <i class="bi bi-exclamation-triangle"></i> Program not found
+        </div>
+    <a href="/Filieres" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Programs
+        </a>
+    }
+</div>
+
+<style>
+    .program-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .stats-card {
+        transition: transform 0.2s;
+        border-width: 2px;
+    }
+    
+    .stats-card:hover {
+    transform: translateY(-5px);
+    }
+    
+    .module-card {
+        border: 1px solid #dee2e6;
+        transition: box-shadow 0.2s;
+    }
+    
+    .module-card:hover {
+   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+</style>

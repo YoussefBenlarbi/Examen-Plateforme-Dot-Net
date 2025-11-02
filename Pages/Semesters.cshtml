@@ -1,0 +1,142 @@
+@page
+@model SemestersModel
+@{
+    ViewData["Title"] = "Semesters";
+}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1 class="text-white"><i class="bi bi-calendar3"></i> Semesters & Modules</h1>
+ <p class="text-white">Browse all semesters, modules, and chapters</p>
+    </div>
+</div>
+
+@if (Model.Semesters.Any())
+{
+    <div class="row">
+  @foreach (var semesterData in Model.Semesters)
+        {
+   <div class="col-md-12 mb-4">
+   <div class="card">
+         <div class="card-header">
+  <h3 class="mb-0">
+   <i class="bi bi-calendar-check"></i> @semesterData.Semester.Name
+        <span class="badge bg-primary">@semesterData.Modules.Count Modules</span>
+      </h3>
+    </div>
+          <div class="card-body">
+              @if (semesterData.Modules.Any())
+      {
+         <div class="accordion" id="accordion@(semesterData.Semester.Id)">
+    @for (int i = 0; i < semesterData.Modules.Count; i++)
+          {
+        var moduleData = semesterData.Modules[i];
+    var collapseId = $"collapse_{semesterData.Semester.Id}_{i}";
+               var headingId = $"heading_{semesterData.Semester.Id}_{i}";
+        
+          <div class="accordion-item">
+             <h2 class="accordion-header" id="@headingId">
+     <button class="accordion-button collapsed" type="button" 
+    data-bs-toggle="collapse" data-bs-target="#@collapseId">
+  <i class="bi bi-book-fill text-primary me-2"></i>
+   <strong>@moduleData.Module.Name</strong>
+         <span class="badge bg-info ms-3">Coeff: @moduleData.Module.Coiff</span>
+      <span class="badge bg-success ms-2">@moduleData.Chapters.Count Chapters</span>
+       </button>
+             </h2>
+ <div id="@collapseId" class="accordion-collapse collapse" 
+     data-bs-parent="#accordion@(semesterData.Semester.Id)">
+      <div class="accordion-body">
+    @if (moduleData.Chapters.Any())
+  {
+      <h5><i class="bi bi-journal-text"></i> Chapters:</h5>
+    <div class="list-group">
+        @foreach (var chapter in moduleData.Chapters)
+ {
+   <div class="list-group-item">
+     <div class="d-flex w-100 justify-content-between">
+   <h6 class="mb-1">
+   <i class="bi bi-file-text text-success"></i> @chapter.Title
+          </h6>
+   <small class="text-muted">
+    <i class="bi bi-clock"></i> @chapter.Duree hours
+         </small>
+       </div>
+    <p class="mb-1 text-muted small">@chapter.Content.Substring(0, Math.Min(200, chapter.Content.Length))@(chapter.Content.Length > 200 ? "..." : "")</p>
+         <small class="text-muted">Chapter ID: @chapter.Id</small>
+ </div>
+   }
+      </div>
+   }
+    else
+         {
+       <div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> No chapters available for this module yet. 
+    Use the <a href="/AIGenerator">AI Generator</a> to create chapters.
+      </div>
+       }
+</div>
+   </div>
+    </div>
+   }
+         </div>
+       }
+ else
+   {
+   <div class="alert alert-warning">
+ <i class="bi bi-exclamation-triangle"></i> No modules in this semester yet.
+</div>
+        }
+       </div>
+</div>
+   </div>
+   }
+    </div>
+}
+else
+{
+    <div class="row">
+  <div class="col-md-12">
+     <div class="card">
+      <div class="card-body text-center py-5">
+       <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
+     <h3 class="mt-3">No Semesters Found</h3>
+      <p class="text-muted">Get started by creating a program and using the AI Generator to create semesters.</p>
+  <div class="mt-4">
+     <a href="/Filieres" class="btn btn-primary me-2">
+    <i class="bi bi-plus-circle"></i> Create Program
+     </a>
+        <a href="/AIGenerator" class="btn btn-success">
+   <i class="bi bi-magic"></i> Use AI Generator
+        </a>
+ </div>
+    </div>
+</div>
+    </div>
+    </div>
+}
+
+<div class="row mt-4">
+ <div class="col-md-12">
+      <div class="card bg-light">
+<div class="card-body">
+    <h5><i class="bi bi-info-circle-fill text-primary"></i> Information</h5>
+     <ul class="mb-0">
+           <li>Each semester contains multiple modules (courses)</li>
+     <li>Each module has a coefficient (coiff) indicating its weight</li>
+           <li>Modules can have multiple chapters with educational content</li>
+      <li>Use the <a href="/AIGenerator">AI Generator</a> to automatically create content</li>
+     </ul>
+ </div>
+ </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Auto-collapse all accordions on page load for better UX
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Semesters page loaded with @Model.Semesters.Count semesters');
+    });
+</script>
+}

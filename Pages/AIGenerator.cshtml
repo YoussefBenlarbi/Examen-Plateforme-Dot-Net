@@ -1,0 +1,249 @@
+@page
+@model AIGeneratorModel
+@{
+    ViewData["Title"] = "AI Generator";
+}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1>AI Content Generator</h1>
+        <p class="text-muted">Use AI to generate educational content automatically</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Generate Semesters</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-4">Create semesters with AI-generated modules for a specific program</p>
+                
+                <form id="semesterForm">
+                    <div class="mb-3">
+                        <label for="filiereSelect" class="form-label">Select Program</label>
+                        <select class="form-select" id="filiereSelect" required>
+                            <option value="">Choose a program...</option>
+                            @foreach (var filiere in Model.Filieres)
+                            {
+                                <option value="@filiere.Value">@filiere.Text</option>
+                            }
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="numberOfSemesters" class="form-label">Number of Semesters</label>
+                        <input type="number" class="form-control" id="numberOfSemesters" 
+                               min="1" max="8" value="4" required>
+                        <small class="text-muted">Between 1 and 8 semesters</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-stars me-1"></i> Generate Semesters
+                    </button>
+                </form>
+                
+                <div class="text-center py-4" id="semesterLoading" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3 text-muted small">AI is generating semesters...</p>
+                </div>
+                
+                <div class="mt-3" id="semesterResult" style="display: none;">
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle-fill me-2"></i><span id="semesterMessage"></span>
+                    </div>
+                    <div id="semesterContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Generate Chapters</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-4">Create detailed educational chapters for a specific module</p>
+                
+                <form id="chapterForm">
+                    <div class="mb-3">
+                        <label for="moduleSelect" class="form-label">Select Module</label>
+                        <select class="form-select" id="moduleSelect" required>
+                            <option value="">Choose a module...</option>
+                            @foreach (var module in Model.Modules)
+                            {
+                                <option value="@module.Value">@module.Text</option>
+                            }
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="numberOfChapters" class="form-label">Number of Chapters</label>
+                        <input type="number" class="form-control" id="numberOfChapters" 
+                               min="1" max="20" value="5" required>
+                        <small class="text-muted">Between 1 and 20 chapters</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-stars me-1"></i> Generate Chapters
+                    </button>
+                </form>
+                
+                <div class="text-center py-4" id="chapterLoading" style="display: none;">
+                    <div class="spinner-border text-success" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3 text-muted small">AI is generating chapters...</p>
+                </div>
+                
+                <div class="mt-3" id="chapterResult" style="display: none;">
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle-fill me-2"></i><span id="chapterMessage"></span>
+                    </div>
+                    <div id="chapterContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="mb-3">How to Use</h6>
+                
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted small mb-2">Generating Semesters:</h6>
+                        <ol class="small text-muted mb-0">
+                            <li class="mb-2">Select an academic program from the dropdown</li>
+                            <li class="mb-2">Specify the number of semesters (1-8)</li>
+                            <li class="mb-2">Click "Generate Semesters" and wait for AI</li>
+                            <li>Semesters will be created with relevant modules</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small mb-2">Generating Chapters:</h6>
+                        <ol class="small text-muted mb-0">
+                            <li class="mb-2">Select a module from the dropdown</li>
+                            <li class="mb-2">Specify the number of chapters (1-20)</li>
+                            <li class="mb-2">Click "Generate Chapters" and wait for AI</li>
+                            <li>Chapters with detailed content will be created</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4 mb-0">
+                    <i class="bi bi-lightbulb-fill me-2"></i><strong>Tip:</strong> The AI generates contextually relevant content based on your program and module names.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Generate Semesters
+    document.getElementById('semesterForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+   
+        const filiereId = document.getElementById('filiereSelect').value;
+      const numberOfSemesters = document.getElementById('numberOfSemesters').value;
+        
+     if (!filiereId) {
+     alert('Please select a program');
+        return;
+     }
+        
+        // Show loading
+        document.getElementById('semesterLoading').style.display = 'block';
+        document.getElementById('semesterResult').style.display = 'none';
+        
+      try {
+       const response = await fetch('/api/AIGenerator/create-semesters', {
+                method: 'POST',
+          headers: {
+        'Content-Type': 'application/json'
+        },
+                body: JSON.stringify({
+               filiereId: parseInt(filiereId),
+   numberOfSemesters: parseInt(numberOfSemesters)
+              })
+            });
+            
+ const data = await response.json();
+            
+     // Hide loading
+    document.getElementById('semesterLoading').style.display = 'none';
+            
+          if (data.success) {
+  document.getElementById('semesterMessage').textContent = data.message;
+            document.getElementById('semesterContent').innerHTML = 
+       `<p>Created ${data.semestreIds.length} semesters with IDs: ${data.semestreIds.join(', ')}</p>`;
+    document.getElementById('semesterResult').style.display = 'block';
+     
+              // Refresh page after 2 seconds to update module list
+          setTimeout(() => location.reload(), 2000);
+    } else {
+     alert('Error: ' + data.message);
+       }
+      } catch (error) {
+   document.getElementById('semesterLoading').style.display = 'none';
+            alert('Error generating semesters: ' + error.message);
+   }
+    });
+    
+    // Generate Chapters
+ document.getElementById('chapterForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+        const moduleId = document.getElementById('moduleSelect').value;
+        const numberOfChapters = document.getElementById('numberOfChapters').value;
+        
+     if (!moduleId) {
+     alert('Please select a module');
+     return;
+   }
+        
+     // Show loading
+        document.getElementById('chapterLoading').style.display = 'block';
+      document.getElementById('chapterResult').style.display = 'none';
+        
+      try {
+            const response = await fetch('/api/AIGenerator/create-chapters', {
+       method: 'POST',
+                headers: {
+       'Content-Type': 'application/json'
+         },
+           body: JSON.stringify({
+    moduleId: parseInt(moduleId),
+           numberOfChapters: parseInt(numberOfChapters)
+         })
+        });
+        
+            const data = await response.json();
+ 
+       // Hide loading
+   document.getElementById('chapterLoading').style.display = 'none';
+            
+            if (data.success) {
+       document.getElementById('chapterMessage').textContent = data.message;
+     document.getElementById('chapterContent').innerHTML = 
+       `<p>Created ${data.chapterIds.length} chapters with IDs: ${data.chapterIds.join(', ')}</p>`;
+       document.getElementById('chapterResult').style.display = 'block';
+            } else {
+alert('Error: ' + data.message);
+         }
+      } catch (error) {
+    document.getElementById('chapterLoading').style.display = 'none';
+            alert('Error generating chapters: ' + error.message);
+        }
+    });
+</script>
+}
